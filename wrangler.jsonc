@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "webapp",
+  "name": "obento-app",
   "compatibility_date": "2026-04-13",
   "pages_build_output_dir": "./dist",
   "compatibility_flags": [
@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "bento-menu-production",
-      "database_id": "placeholder-will-be-set-on-deploy"
+      "database_id": "17052fb2-73b1-462c-bcba-e159fac7b427"
     }
   ]
 }
