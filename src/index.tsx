@@ -79,7 +79,16 @@ app.put('/api/menus/:id', async (c) => {
   const { DB } = c.env
   const id = c.req.param('id')
   const body = await c.req.json()
-  const { name, category, requires_chief, notes, is_active } = body
+
+  // 既存データを取得して、送られてきた値で上書き（部分更新対応）
+  const existing = await DB.prepare(`SELECT * FROM menus WHERE id=?`).bind(id).first() as any
+  if (!existing) return c.json({ success: false, error: 'Not found' }, 404)
+
+  const name        = body.name        !== undefined ? body.name        : existing.name
+  const category    = body.category    !== undefined ? body.category    : existing.category
+  const requires_chief = body.requires_chief !== undefined ? body.requires_chief : existing.requires_chief
+  const notes       = body.notes       !== undefined ? body.notes       : existing.notes
+  const is_active   = body.is_active   !== undefined ? body.is_active   : existing.is_active
 
   await DB.prepare(`
     UPDATE menus SET name=?, category=?, requires_chief=?, notes=?, is_active=?, updated_at=CURRENT_TIMESTAMP
@@ -997,11 +1006,11 @@ async function addMenu() {
 }
 
 async function toggleMenuActive(id, currentActive) {
-  const menu = allMainMenus.concat(allSideMenus).find(m => m.id === id) || {};
+  // is_activeだけ送れば、バックエンドが既存データをベースに部分更新する
   await fetch('/api/menus/' + id, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...menu, is_active: currentActive ? 0 : 1 })
+    body: JSON.stringify({ is_active: currentActive ? 0 : 1 })
   });
   showToast(currentActive ? '非表示にしました' : '有効にしました', 'success');
   await loadMenuList();
@@ -1027,19 +1036,17 @@ async function saveEditMenu() {
   const notes = document.getElementById('edit-menu-notes').value.trim();
   if (!name) { showToast('メニュー名を入力してください', 'error'); return; }
 
-  const menus = allMainMenus.concat(allSideMenus);
-  const orig = menus.find(m => m.id == id) || {};
-
+  // name / requires_chief / notes だけ送る（categoryやis_activeはバックエンドが既存値を維持）
   await fetch('/api/menus/' + id, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...orig, name, requires_chief: requiresChief, notes, is_active: orig.is_active ?? 1 })
+    body: JSON.stringify({ name, requires_chief: requiresChief, notes })
   });
 
   closeEditModal();
   showToast('✅ 更新しました', 'success');
   await loadMenuList();
-  await loadMenus();
+  await loadMenus(); // チップも即時更新 → 今日の記録・提案にも反映
 }
 
 // ===== 統計 =====
