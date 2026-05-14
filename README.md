@@ -1,21 +1,93 @@
-```txt
-npm install
-npm run dev
+# 🍱 お弁当メニュー管理アプリ
+
+## プロジェクト概要
+- **目的**: 日々のお弁当メニューを記録・蓄積し、メニュー選定の偏りを防ぐ
+- **対象**: お弁当屋の経営者・担当者（2名）
+- **デバイス**: PC（経営者）・スマートフォン（担当者）対応
+
+## 実装済み機能
+
+### 📅 今日の記録（日次入力）
+- 提供日の選択
+- 責任者（調理長）の在席状況チェック
+- メインメニューをチップUIでタップ選択
+- 副菜（最大2品）をチップUIでタップ選択
+- 責任者不在時は「責任者必須」メニューを自動非表示
+- メモ欄（任意）
+- 同じ日を再入力すると上書き更新
+
+### 💡 提案
+- 責任者在席/不在を切り替えて提案表示
+- **1ヶ月以上未提供メニューをアラート表示**（赤ハイライト）
+- 未提供期間が長い順にランキング表示（トップ10）
+- 一度も提供していないメニューを「初回提供チャンス！」として表示
+- メイン・副菜それぞれで提案
+
+### 📋 履歴
+- 最新30件の提供記録を一覧表示
+- 各日のメイン・副菜・責任者在否を表示
+- 記録の削除機能
+
+### 🍱 メニュー管理
+- メインメニュー・副菜の追加・編集・有効/無効化
+- **責任者必須フラグ**の設定（★マーク表示）
+- 最終提供日・総提供回数の表示
+- 備考の登録
+
+### 📊 統計
+- 過去30日/60日/90日の提供頻度をバーグラフで表示
+- 1ヶ月未提供のメニューをハイライト（⚠️マーク）
+- メイン・副菜それぞれ集計
+
+## アプリURL（開発環境）
+- **ローカル**: http://localhost:3000
+
+## APIエンドポイント
+| メソッド | パス | 説明 |
+|---------|------|------|
+| GET | /api/menus | メニュー一覧 |
+| POST | /api/menus | メニュー追加 |
+| PUT | /api/menus/:id | メニュー更新 |
+| DELETE | /api/menus/:id | メニュー無効化 |
+| GET | /api/records | 日次記録一覧 |
+| GET | /api/records/date/:date | 日付指定で記録取得 |
+| POST | /api/records | 記録登録・更新 |
+| DELETE | /api/records/:id | 記録削除 |
+| GET | /api/suggest | メニュー提案 |
+| GET | /api/stats | 頻度統計 |
+
+## データ構成
+- **menus**: メニューマスタ（名前・カテゴリ・責任者必須フラグ）
+- **daily_records**: 日次記録ヘッダー（日付・責任者在席・メモ）
+- **daily_menu_items**: 日次記録明細（メニューとの紐付け）
+- **ストレージ**: Cloudflare D1（SQLite）
+
+## 技術スタック
+- **バックエンド**: Hono (TypeScript)
+- **フロントエンド**: Tailwind CSS + Font Awesome
+- **データベース**: Cloudflare D1
+- **ホスティング**: Cloudflare Pages
+- **ビルド**: Vite
+
+## 開発コマンド
+```bash
+npm run build          # ビルド
+npm run db:migrate:local  # ローカルDBマイグレーション
+npm run db:reset       # DBリセット（再作成）
+pm2 start ecosystem.config.cjs  # サービス起動
+pm2 restart webapp     # 再起動
+pm2 logs webapp --nostream  # ログ確認
 ```
 
-```txt
-npm run deploy
-```
+## 今後の拡張候補
+- [ ] 過去データの一括インポート（CSV）
+- [ ] 月次・週次レポートのPDF出力
+- [ ] 季節・旬の食材によるメニューフィルタ
+- [ ] メニュー組み合わせパターンの分析
+- [ ] お客様配布用メニュー表の自動生成
+- [ ] Cloudflare Pages本番環境へのデプロイ
 
-[For generating/synchronizing types based on your Worker configuration run](https://developers.cloudflare.com/workers/wrangler/commands/#types):
-
-```txt
-npm run cf-typegen
-```
-
-Pass the `CloudflareBindings` as generics when instantiation `Hono`:
-
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: CloudflareBindings }>()
-```
+## デプロイ
+- **プラットフォーム**: Cloudflare Pages
+- **ステータス**: 🔄 開発中（ローカル動作確認済み）
+- **最終更新**: 2026-05-14
